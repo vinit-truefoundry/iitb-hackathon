@@ -1,0 +1,40 @@
+{
+  "name": "trueforge-booth",
+  "version": "3.0.0",
+  "description": "Break the IIT Bombay MCP Vault: a TrueFoundry x TrueForge booth game for Mood Indigo 2026.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "build": "vite build --config client/vite.config.ts",
+    "dev": "vite --config client/vite.config.ts",
+    "typecheck": "tsc -p client/tsconfig.json --noEmit",
+    "prestart": "npm run build",
+    "start": "node --no-warnings --env-file-if-exists=.env server/server.js",
+    "vault": "node --env-file-if-exists=.env server/vault-mcp.js",
+    "setup": "node --env-file-if-exists=.env scripts/setup-trueforge.js",
+    "agent": "node --env-file-if-exists=.env scripts/create-agent.js",
+    "test": "node --test --no-warnings test/api.test.js test/mcp.test.js test/sheets.test.js",
+    "check-sheet": "node --env-file-if-exists=.env scripts/check-sheet.js",
+    "check-form": "node --env-file-if-exists=.env scripts/check-form.js",
+    "form-fields": "node scripts/form-from-link.js"
+  },
+  "dependencies": {
+    "@truefoundry/trueforge-sdk": "^0.188.0",
+    "qrcode.react": "^4.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tfy-web-components": "^0.0.62"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~5.6.3",
+    "vite": "^6.0.0"
+  }
+}

@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+@import 'tfy-web-components/theme.css';
+
+body { font-variant-numeric: tabular-nums; }
+
+/* The TV is one rem scale: 16px at 1920 wide, 36px at 3840. Every DS length follows it. */
+html:has(.kiosk) { font-size: clamp(1rem, 0.833vw, 2.25rem); }
+
+@keyframes board-flip { from { background-color: var(--background-brand-bold); color: var(--text-on-bold); } }
+.fresh td { animation: board-flip 0.9s steps(1) 1; }
+@media (prefers-reduced-motion: reduce) { .fresh td { animation: none; } }
+
+@keyframes confetti-fall { from { transform: translateY(-2rem) rotate(0); opacity: 1; } 85% { opacity: 1; } to { transform: translateY(105vh) rotate(var(--spin)); opacity: 0; } }
+.confetti { position: absolute; top: 0; width: 0.5rem; height: 0.875rem; opacity: 0; animation: confetti-fall 3s ease-in 1 both; }

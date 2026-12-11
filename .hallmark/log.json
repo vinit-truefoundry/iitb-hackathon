@@ -1,0 +1,27 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "app",
+  "shape": "app screen",
+  "theme": "wayfind",
+  "axes": "light/mono/cool",
+  "hero": "none (app scope)",
+  "nav": "2px-ruled bar, wordmark and one or two controls",
+  "footer": "none",
+  "imagery": "product built: departure-board leaderboard, QR plates",
+  "photos": [],
+  "entry": "booth TV board",
+  "fingerprint": "board|exits|wire",
+  "sections": [
+   "head",
+   "board",
+   "exits",
+   "wire"
+  ],
+  "signature": "leaderboard as a departure board, internship places as amber rows",
+  "waived": [],
+  "prompt": "booth TV leaderboard and QR codes for an AI agent jailbreak game",
+  "date": "2026-12-10"
+ }
+]
