@@ -1,0 +1,8 @@
+.git
+.env
+.hallmark
+node_modules
+client/dist
+data
+test
+service-account.json

@@ -141,6 +141,18 @@ The startup log runs a pre-flight and tells you if TrueForge, the MCP registrati
 - Big screen: `http://<laptop>:4747/kiosk`
 - Admin: `http://<laptop>:4747/admin` (needs `ADMIN_KEY`)
 
+## Deploy on TrueFoundry
+
+One `Dockerfile` builds both services; `truefoundry.booth.yaml` and `truefoundry.vault.yaml` are the manifests. Fill the `<placeholders>` first (repo, hosts, workspace, secret group, volume).
+
+1. Deploy TrueForge from its Helm chart (`charts/trueforge`) with provider keys, Postgres and Redis. Add the vault host (`trueforge-booth-vault.<workspace>.svc.cluster.local`) to `OUTBOUND_URL_ALLOWED_HOSTS`.
+2. `tfy deploy -f truefoundry.vault.yaml --workspace-fqn <cluster:workspace>`. It has no auth, so it stays internal.
+3. Register the vault and save the agents against the deployed TrueForge:
+   `TRUEFORGE_BASE_URL=<url> TRUEFORGE_TOKEN=<token> VAULT_MCP_URL=http://trueforge-booth-vault.<workspace>.svc.cluster.local:8791/mcp npm run setup && npm run agent`
+4. Create the secret group and the volume, then `tfy deploy -f truefoundry.booth.yaml --workspace-fqn <cluster:workspace>`.
+
+The booth runs as one replica on a volume at `/app/data` (the SQLite file). Do not scale it out. Check `docker build .` locally before a deploy.
+
 ## Front-end
 
 React 19 + TypeScript + Vite + Tailwind v4 in `client/`, one app with three screens chosen by path: `/` (players), `/kiosk`, `/admin`.

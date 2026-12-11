@@ -1,0 +1,27 @@
+# Vault MCP: internal only. It has no auth, so never expose it. Deploy: tfy deploy -f truefoundry.vault.yaml --workspace-fqn <cluster:workspace>
+type: service
+name: trueforge-booth-vault
+image:
+  type: build
+  build_source:
+    type: git
+    repo_url: https://github.com/vinit-truefoundry/iitb-hackathon
+    branch_name: main
+  build_spec:
+    type: dockerfile
+    dockerfile_path: ./Dockerfile
+    build_context_path: ./
+    command: node server/vault-mcp.js
+ports:
+  - port: 8791
+    protocol: TCP
+    expose: false
+    app_protocol: http
+replicas: 1
+resources:
+  cpu_request: 0.1
+  cpu_limit: 0.2
+  memory_request: 128
+  memory_limit: 256
+  ephemeral_storage_request: 128
+  ephemeral_storage_limit: 256

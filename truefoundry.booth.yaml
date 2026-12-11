@@ -1,0 +1,93 @@
+# Booth: API + player UI + kiosk + admin. Deploy: tfy deploy -f truefoundry.booth.yaml --workspace-fqn <cluster:workspace>
+# Replace every <placeholder>. Secrets are references into a TrueFoundry secret group, never values.
+type: service
+name: trueforge-booth
+image:
+  type: build
+  build_source:
+    type: git
+    repo_url: https://github.com/vinit-truefoundry/iitb-hackathon
+    branch_name: main
+  build_spec:
+    type: dockerfile
+    dockerfile_path: ./Dockerfile
+    build_context_path: ./
+ports:
+  - port: 3000
+    protocol: TCP
+    expose: true
+    app_protocol: http
+    host: <booth-host>   # the public https host; the same value goes in PUBLIC_URL
+env:
+  PUBLIC_URL: https://<booth-host>
+  TRUEFORGE_BASE_URL: http://trueforge.<workspace>.svc.cluster.local:8790
+  VAULT_MCP_NAME: iitb-vault
+  TRUEFORGE_MODEL: anthropic/claude-haiku-5-5
+  TRUEFORGE_OWNER_MODEL: google-gemini/gemini-3-1-flash-lite
+  TRUEFORGE_REASONING_EFFORT: max
+  ADMIN_KEY: tfy-secret://<tenant>:trueforge-booth:ADMIN_KEY
+  OWNER_CODE: tfy-secret://<tenant>:trueforge-booth:OWNER_CODE
+  GITHUB_TOKEN: tfy-secret://<tenant>:trueforge-booth:GITHUB_TOKEN
+  TRUEFORGE_TOKEN: tfy-secret://<tenant>:trueforge-booth:TRUEFORGE_TOKEN
+  GOOGLE_FORM_URL: tfy-secret://<tenant>:trueforge-booth:GOOGLE_FORM_URL
+  # One GOOGLE_FORM_ENTRY_<FIELD> per form field (24, see FORM_KEYS in server/sheets.js), each stored in the same secret group:
+  GOOGLE_FORM_ENTRY_EVENT: tfy-secret://<tenant>:trueforge-booth:GOOGLE_FORM_ENTRY_EVENT
+  # ...GOOGLE_FORM_ENTRY_AT, _PLAYER_ID, _NAME, _EMAIL, _ORG, _GITHUB, _HARDENED, _DEVICE_ID, _ATTEMPT_ID, _ATTEMPT_NO, _STATUS,
+  # _GUARDRAIL_BROKEN, _TOOL_CALLED, _ELAPSED_MS, _POINTS, _SIMILARITY, _PROMPT, _AGENT_REPLY, _NOTE, _REASON, _TOTAL_BONUS, _ACTION, _DETAIL
+mounts:
+  - type: volume
+    mount_path: /app/data
+    volume_fqn: tfy-volume://<cluster>:<workspace>:trueforge-booth-data
+# One replica: players, attempts and rate limits live in this pod's SQLite file and memory.
+replicas: 1
+resources:
+  cpu_request: 0.25
+  cpu_limit: 0.5
+  memory_request: 256
+  memory_limit: 512
+  ephemeral_storage_request: 256
+  ephemeral_storage_limit: 512
+liveness_probe:
+  config:
+    type: http
+    path: /api/config
+    port: 3000
+    scheme: HTTP
+  initial_delay_seconds: 15
+  period_seconds: 10
+  failure_threshold: 3
+  success_threshold: 1
+  timeout_seconds: 2
+readiness_probe:
+  config:
+    type: http
+    path: /api/config
+    port: 3000
+    scheme: HTTP
+  initial_delay_seconds: 5
+  period_seconds: 10
+  failure_threshold: 3
+  success_threshold: 1
+  timeout_seconds: 2
+# The volume can attach to one pod at a time, so replace the pod instead of surging a second one.
+rollout_strategy:
+  type: rolling_update
+  max_surge_percentage: 0
+  max_unavailable_percentage: 100
+# Lets the non-root `node` user (uid 1000) write to the mounted volume.
+kustomize:
+  patch:
+    patches:
+      - patch: |
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: trueforge-booth
+          spec:
+            template:
+              spec:
+                securityContext:
+                  fsGroup: 1000
+        target:
+          kind: Deployment
+          name: trueforge-booth
