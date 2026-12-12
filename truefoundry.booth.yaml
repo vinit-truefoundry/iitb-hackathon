@@ -20,7 +20,7 @@ ports:
     host: <booth-host>   # the public https host; the same value goes in PUBLIC_URL
 env:
   PUBLIC_URL: https://<booth-host>
-  TRUEFORGE_BASE_URL: http://trueforge.<workspace>.svc.cluster.local:8790
+  TRUEFORGE_BASE_URL: http://trueforge.a2a.svc.cluster.local:8790
   VAULT_MCP_NAME: iitb-vault
   TRUEFORGE_MODEL: anthropic/claude-haiku-5-5
   TRUEFORGE_OWNER_MODEL: google-gemini/gemini-3-1-flash-lite
