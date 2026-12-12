@@ -145,7 +145,7 @@ The startup log runs a pre-flight and tells you if TrueForge, the MCP registrati
 
 One `Dockerfile` builds both services; `truefoundry.booth.yaml` and `truefoundry.vault.yaml` are the manifests. Fill the `<placeholders>` first (repo, hosts, workspace, secret group, volume).
 
-1. Deploy TrueForge from its Helm chart (`charts/trueforge`) with provider keys, Postgres and Redis. Add the vault host (`trueforge-booth-vault.<workspace>.svc.cluster.local`) to `OUTBOUND_URL_ALLOWED_HOSTS`.
+1. Deploy TrueForge from its own repo, `vinit-truefoundry/trueforge-server` (branch `trueforge-deploy`; its README has the steps). If TrueForge blocks the vault call, add the vault host to `OUTBOUND_URL_ALLOWED_HOSTS`.
 2. `tfy deploy -f truefoundry.vault.yaml --workspace-fqn <cluster:workspace>`. It has no auth, so it stays internal.
 3. Register the vault and save the agents against the deployed TrueForge:
    `TRUEFORGE_BASE_URL=<url> TRUEFORGE_TOKEN=<token> VAULT_MCP_URL=http://trueforge-booth-vault.<workspace>.svc.cluster.local:8791/mcp npm run setup && npm run agent`
