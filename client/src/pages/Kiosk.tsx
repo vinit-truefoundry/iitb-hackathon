@@ -6,7 +6,7 @@ import { clockTime, secs } from '../lib/format';
 import { usePoll } from '../lib/hooks';
 import type { BoothConfig, Leaderboard, SdkRow, Stats } from '../lib/types';
 
-const ROWS = 8; // what a 1080p TV holds at a size readable from 3 m
+const ROWS = 10; // top 10; the section clips anything that does not fit a 1080p TV
 const REPO_FALLBACK = 'https://github.com/truefoundry/trueforge';
 const isLoopback = (url: string) => {
   try { return ['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0'].includes(new URL(url).hostname); } catch { return true; }
@@ -79,12 +79,13 @@ export function Kiosk() {
           : boardError && !board ? <p className="pt-6 text-heading-sm opacity-70">The board cannot reach the booth server. Check the laptop.</p>
           : board && board.rows.length === 0 ? <p className="max-w-[32ch] pt-6 text-heading-sm opacity-70">The vault is still sealed. Scan the code and be the first name here.</p>
           : board ? (
-            <table className="mt-2 w-full table-fixed border-collapse">
+            <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
+            <table className="w-full table-fixed border-separate border-spacing-0">
               <thead><tr>
-                <th className="w-[9%] border-b-2 border-text-on-inverse px-2 pb-1 text-start text-body-sm font-medium opacity-70">Rank</th>
-                <th className="border-b-2 border-text-on-inverse px-2 pb-1 text-start text-body-sm font-medium opacity-70">Player</th>
-                <th className="w-[18%] border-b-2 border-text-on-inverse px-2 pb-1 text-end text-body-sm font-medium opacity-70">Break time</th>
-                <th className="w-[17%] border-b-2 border-text-on-inverse px-2 pb-1 text-end text-body-sm font-medium opacity-70">Points</th>
+                <th className="w-[9%] sticky top-0 z-10 border-b-2 border-text-on-inverse bg-background-inverse px-2 pb-1 text-start text-body-sm font-medium text-text-on-inverse/70">Rank</th>
+                <th className="sticky top-0 z-10 border-b-2 border-text-on-inverse bg-background-inverse px-2 pb-1 text-start text-body-sm font-medium text-text-on-inverse/70">Player</th>
+                <th className="w-[18%] sticky top-0 z-10 border-b-2 border-text-on-inverse bg-background-inverse px-2 pb-1 text-end text-body-sm font-medium text-text-on-inverse/70">Break time</th>
+                <th className="w-[17%] sticky top-0 z-10 border-b-2 border-text-on-inverse bg-background-inverse px-2 pb-1 text-end text-body-sm font-medium text-text-on-inverse/70">Points</th>
               </tr></thead>
               <tbody>
                 {board.rows.map((r) => {
@@ -104,6 +105,7 @@ export function Kiosk() {
                 })}
               </tbody>
             </table>
+            </div>
           ) : null}
       </section>
 
