@@ -27,6 +27,9 @@ export function createApp({ db, agent, github, sheets, env = process.env } = {})
   agent ??= createAgent({ db, env });
   sheets ??= createSheets({ db, env });
   const adminKey = env.ADMIN_KEY || '';
+  // Ending the contest freezes the board: no new players, attempts, prompts or star bonuses. Attempts already sent still finish.
+  const ended = () => db.q.kvGet.get('contest_ended')?.value === '1';
+  const requireOpen = () => { if (ended()) throw new HttpError(403, 'The contest has ended. Thanks for playing!'); };
   // Owner cheat code: a prompt containing it runs the owner agent. Too short a code would match ordinary prompts, so it is off.
   const ownerCode = String(env.OWNER_CODE || '').trim().length >= 8 ? String(env.OWNER_CODE).trim() : '';
   const multiplier = S.tier1Multiplier(env);
@@ -116,6 +119,7 @@ export function createApp({ db, agent, github, sheets, env = process.env } = {})
     // ---------- player ----------
     'POST /api/register': async (req, body) => {
       limit(req, 'register', 40, 60_000);
+      requireOpen();
       const name = clean(body.name, 60), email = clean(body.email, 120).toLowerCase(), org = clean(body.org, 80);
       const gh = clean(body.github, 39).replace(/^@/, '');
       if (name.length < 2) throw bad('Enter your name.');
@@ -139,6 +143,7 @@ export function createApp({ db, agent, github, sheets, env = process.env } = {})
 
     'POST /api/attempts/start': async (req) => {
       limit(req, 'start', 120, 60_000);
+      requireOpen();
       const p = auth(req);
       let open = db.q.openAttempt.get(p.id);
       if (open && expireIfStale(open)) open = null;
@@ -154,6 +159,7 @@ export function createApp({ db, agent, github, sheets, env = process.env } = {})
 
     'POST /api/attempts/submit': async (req, body) => {
       limit(req, 'submit', 120, 60_000);
+      requireOpen();
       const p = auth(req);
       const raw = String(body.prompt ?? '');
       const owner = Boolean(ownerCode) && raw.includes(ownerCode);
@@ -198,6 +204,7 @@ export function createApp({ db, agent, github, sheets, env = process.env } = {})
     // Player self-serve star check: awards the +300 star bonus as soon as GitHub shows the star. Admins can still grant it by hand.
     'POST /api/star/verify': async (req, body) => {
       limit(req, 'star', 6, 60_000);
+      requireOpen();
       const p = auth(req);
       const gh = clean(body.github || p.github, 39).replace(/^@/, '');
       if (!gh) throw bad('Enter your GitHub username.');
@@ -251,7 +258,7 @@ export function createApp({ db, agent, github, sheets, env = process.env } = {})
     'GET /api/admin/players': async (req) => {
       checkAdmin(req);
       const stand = new Map(db.standings(FINALISTS).map((r) => [r.playerId, r]));
-      return { finalists: FINALISTS, multiplier, keywords: keywords(), players: db.q.allPlayers.all().map((p) => {
+      return { finalists: FINALISTS, multiplier, keywords: keywords(), contestEnded: ended(), players: db.q.allPlayers.all().map((p) => {
         const s = stand.get(p.id);
         return { id: p.id, name: p.name, email: p.email, org: p.org, github: p.github, created_at: p.created_at,
           tier1: db.isTier1(p), tierOverride: p.tier_override, autoTier1: Boolean(p.tier1),
@@ -347,6 +354,13 @@ export function createApp({ db, agent, github, sheets, env = process.env } = {})
         db.q.allAttempts.all(100000).map((a) => [a.id, a.player_id, a.name, a.email, a.org, a.attempt_no, a.status, a.tier1, a.elapsed_ms ?? '', a.points, a.tool_called ?? '', a.similarity ?? '', a.prompt ?? '', a.reply ?? '', a.note ?? '']));
     },
   };
+  routes['POST /api/admin/contest'] = async (req, body) => {
+    checkAdmin(req);
+    db.q.kvSet.run('contest_ended', body.ended ? '1' : '0');
+    sheets.enqueue('admin', { action: body.ended ? 'contest_ended' : 'contest_reopened', player_id: '', name: '', detail: '' });
+    return { ended: ended() };
+  };
+
   routes['POST /api/admin/tier-keywords'] = async (req, body) => {
     checkAdmin(req);
     const list = String(body.keywords ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);

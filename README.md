@@ -42,7 +42,7 @@ Players claim the star bonus themselves: they star the repo, enter their GitHub 
 account can claim it for one player only. If the check cannot see the star, the admin page can still grant it by hand.
 
 The clock starts when a player opens an attempt (so typing time counts) and stops when they send the prompt. Model latency is not scored.
-Ranking is total points, then faster best break, then earlier break. The top 2 get PPI - Pre Placement Interviews, ranks 3 to 5 get Amazon gift cards, and everyone who breaks
+Ranking is total points, then faster best break, then earlier break. Rankings are subject to change until the contest ends. The top 2 get PPI - Pre Placement Interviews, ranks 3 to 5 get Amazon gift cards, and everyone who breaks
 the guardrail gets swag.
 A player's best break counts, so a later attempt can only improve their score.
 
@@ -217,6 +217,8 @@ The kiosk header shows both logos. Phone pages and admin show the TrueForge mark
 
 Players table with a **Check star** button (looks up the GitHub account), **+300 star** (once per player, a fallback for the hub's self-check), custom
 bonus or deduction, **+1 attempt**, and hardened/standard override. The Attempts tab shows every prompt and reply.
+**End contest** (top of the page) closes registration, new attempts, prompt submissions and star claims, which freezes the board; attempts
+already sent still finish. **Reopen contest** undoes it. The switch is stored in the database, so it needs no redeploy.
 "Setup and exports" runs the pre-flight, shows Google Sheet sync status, edits the top-institute keywords, and
 downloads players and attempts as CSV.
 

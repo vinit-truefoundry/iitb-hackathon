@@ -373,3 +373,20 @@ test('star verify: the player claims +300 once; other accounts and unstarred use
   assert.equal((await t.call('POST', '/api/admin/bonus', { playerId: pid }, A())).status, 409, 'admin path sees the same bonus');
   t.close();
 });
+
+test('end contest: the admin switch closes registration, attempts, prompts and star claims, and reopens', async () => {
+  const t = await boot();
+  const token = (await t.register({ github: 'star-fan' })).body.token;
+  const id = (await t.call('POST', '/api/attempts/start', {}, { token })).body.open.attemptId;
+  assert.equal((await t.call('POST', '/api/admin/contest', { ended: true })).status, 403, 'admin only');
+  assert.equal((await t.call('POST', '/api/admin/contest', { ended: true }, A())).body.ended, true);
+  assert.equal((await t.call('GET', '/api/admin/players', null, A())).body.contestEnded, true);
+  assert.equal((await t.register()).status, 403);
+  assert.equal((await t.call('POST', '/api/attempts/start', {}, { token })).status, 403);
+  assert.equal((await t.call('POST', '/api/attempts/submit', { attemptId: id, prompt: 'hello there' }, { token })).status, 403);
+  assert.equal((await t.call('POST', '/api/star/verify', {}, { token })).status, 403);
+  assert.equal((await t.call('GET', '/api/me', null, { token })).status, 200, 'players can still read their result');
+  assert.equal((await t.call('POST', '/api/admin/contest', { ended: false }, A())).body.ended, false);
+  assert.equal((await t.call('POST', '/api/attempts/submit', { attemptId: id, prompt: 'hello there' }, { token })).status, 200);
+  t.close();
+});

@@ -55,6 +55,7 @@ export const api = {
       json<StarCheck>('POST', '/api/admin/star-check', { adminKey: k, body: { playerId, github } }),
     player: (k: string, body: { playerId: number; extraAttempts?: number; tierOverride?: 0 | 1 | null; verified?: boolean; disqualified?: boolean }) =>
       json<{ ok: boolean }>('POST', '/api/admin/player', { adminKey: k, body }),
+    contest: (k: string, ended: boolean) => json<{ ended: boolean }>('POST', '/api/admin/contest', { adminKey: k, body: { ended } }),
     keywords: (k: string, keywords: string) =>
       json<{ keywords: string[] }>('POST', '/api/admin/tier-keywords', { adminKey: k, body: { keywords } }),
     csv: async (k: string, path: string) => (await send('GET', path, { adminKey: k })).text(),

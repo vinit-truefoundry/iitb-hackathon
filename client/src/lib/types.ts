@@ -44,7 +44,7 @@ export interface AdminPlayer {
   breakPoints: number; total: number; elapsedMs: number | null; rank: number | null; bonuses: AdminBonus[];
   verified: boolean; disqualified: boolean; flags: string[]; finalist: boolean;
 }
-export interface AdminPlayers { finalists: number; multiplier: number; keywords: string[]; players: AdminPlayer[] }
+export interface AdminPlayers { finalists: number; multiplier: number; keywords: string[]; contestEnded: boolean; players: AdminPlayer[] }
 export interface AdminAttempt {
   id: string; player_id: number; attempt_no: number; status: string; elapsed_ms: number | null; points: number; similarity: number | null;
   prompt: string | null; reply: string | null; name: string; email: string; org: string;

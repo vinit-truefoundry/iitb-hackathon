@@ -64,6 +64,17 @@ export function Admin() {
       </header>
       <h1 className="mt-4 text-heading-lg text-text-primary">Break the Vault: admin</h1>
       <p className="mt-1 text-body-sm text-text-secondary">{d?.players.length ?? 0} players. The top {d?.finalists ?? 2} verified or unflagged players get PPI - Pre Placement Interviews; ranks 3 to 5 get Amazon gift cards. Check ID before you verify.</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <span className={`text-body-sm font-medium ${d?.contestEnded ? 'text-status-text-error' : 'text-status-text-success'}`}>
+          {d?.contestEnded ? 'Contest ended: registration, attempts, prompts and star claims are closed.' : 'Contest is open.'}
+        </span>
+        <Button.Secondary type="button" size="small" text={d?.contestEnded ? 'Reopen contest' : 'End contest'} disabled={!d}
+          onClick={() => {
+            const end = !d?.contestEnded;
+            if (end && !window.confirm('End the contest? Nobody can register, start attempts, send prompts or claim the star bonus. You can reopen it.')) return;
+            void run(async () => { await api.admin.contest(key, end); return end ? 'Contest ended. The board is frozen.' : 'Contest reopened.'; });
+          }} />
+      </div>
       {note ? <p className={`mt-3 text-body-sm ${note.kind === 'error' ? 'text-status-text-error' : 'text-status-text-success'}`} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p> : null}
       <div className="my-4 flex w-fit flex-wrap border border-border-default" role="tablist">
         {([['players', 'Players'], ['attempts', 'Attempts and prompts'], ['setup', 'Setup and exports']] as [Tab, string][]).map(([id, label]) => (

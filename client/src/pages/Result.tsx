@@ -44,10 +44,14 @@ export function Result({ res, prompt, onNext, onHub }: { res: PlayedResult; prom
             <ToolApprovalBlock className="mt-3" toolName={res.toolCalled} readOnly onSelect={() => {}} />
           </Suspense>
           {res.rank ? (
-            <p className="mt-4 text-body-md text-text-secondary">
+            <div className="mt-4 text-body-md text-text-secondary flex flex-col gap-1">
+            <p>
               #{res.rank.rank} of {res.rank.of}, {res.total} points in total.
               {res.rank.finalist ? ' You hold a PPI - Pre Placement Interviews place right now.' : res.rank.rank <= 5 ? ' You hold an Amazon gift card place right now.' : ''}
+              {' '}
             </p>
+            <span className="text-body-sm text-text-secondary font-bold underline">Note: Someone faster can still move you until the contest ends.</span>
+            </div>
           ) : null}
         </>
       ) : null}
