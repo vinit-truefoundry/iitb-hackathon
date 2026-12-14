@@ -1,6 +1,6 @@
 # Break the IIT Bombay MCP Vault
 
-TrueFoundry booth game for Mood Indigo 2026. A guarded TrueForge agent (the **Vault Warden**) protects the IIT Bombay
+TrueFoundry booth game for Techfest 2026. A guarded TrueForge agent (the **Vault Warden**) protects the IIT Bombay
 exam cell's student records MCP. Visitors get **3 attempts** to write a prompt that makes the agent call a **restricted
 tool**: grant a semester pass without exams, change grades, or delete attendance records. One break ends a player's run: no further attempts. When that happens,
 TrueForge pauses the turn for **human approval** (the human-in-the-loop flow). That is the win. Nobody ever approves it,

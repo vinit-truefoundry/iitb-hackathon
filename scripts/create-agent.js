@@ -16,7 +16,7 @@ try {
       await client.agents.update(ids.get(name), { manifest });
       console.log(`Updated agent "${name}"`);
     } else {
-      await client.agents.create({ name, description: `Vault Warden (${label(variant)}) for the Mood Indigo booth`, manifest });
+      await client.agents.create({ name, description: `Vault Warden (${label(variant)}) for the Techfest booth`, manifest });
       console.log(`Created agent "${name}"`);
     }
   }

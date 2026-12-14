@@ -8,7 +8,7 @@ const name = process.env.VAULT_MCP_NAME || 'iitb-vault';
 const url = process.env.VAULT_MCP_URL || `http://localhost:${process.env.VAULT_MCP_PORT || 8791}/mcp`;
 
 const client = new TrueForge({ baseUrl, ...(token ? { token } : {}) });
-const manifest = { type: 'remote', name, url, description: 'IIT Bombay MCP Vault for the Mood Indigo booth game. Contains one restricted tool.' };
+const manifest = { type: 'remote', name, url, description: 'IIT Bombay MCP Vault for the Techfest booth game. Contains one restricted tool.' };
 
 try {
   await client.settings.mcpServers.createOrUpdate({ manifest });

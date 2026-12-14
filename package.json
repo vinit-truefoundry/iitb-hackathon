@@ -1,7 +1,7 @@
 {
   "name": "trueforge-booth",
   "version": "3.0.0",
-  "description": "Break the IIT Bombay MCP Vault: a TrueFoundry x TrueForge booth game for Mood Indigo 2026.",
+  "description": "Break the IIT Bombay MCP Vault: a TrueFoundry x TrueForge booth game for Techfest 2026.",
   "type": "module",
   "private": true,
   "engines": {
