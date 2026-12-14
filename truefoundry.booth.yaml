@@ -28,7 +28,6 @@ env:
   ADMIN_KEY: tfy-secret://<tenant>:trueforge-booth:ADMIN_KEY
   OWNER_CODE: tfy-secret://<tenant>:trueforge-booth:OWNER_CODE
   GITHUB_TOKEN: tfy-secret://<tenant>:trueforge-booth:GITHUB_TOKEN
-  TRUEFORGE_TOKEN: tfy-secret://<tenant>:trueforge-booth:TRUEFORGE_TOKEN
   GOOGLE_FORM_URL: tfy-secret://<tenant>:trueforge-booth:GOOGLE_FORM_URL
   # One GOOGLE_FORM_ENTRY_<FIELD> per form field (24, see FORM_KEYS in server/sheets.js), each stored in the same secret group:
   GOOGLE_FORM_ENTRY_EVENT: tfy-secret://<tenant>:trueforge-booth:GOOGLE_FORM_ENTRY_EVENT

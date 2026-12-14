@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { BrandLogo } from '../components/ui';
 import { api } from '../lib/api';
-import { clockTime, secs } from '../lib/format';
+import { clockTime, compactCount, secs } from '../lib/format';
 import { usePoll } from '../lib/hooks';
 import type { BoothConfig, Leaderboard, SdkRow, Stats } from '../lib/types';
 
@@ -66,7 +66,7 @@ export function Kiosk() {
           {stat(stats?.players ?? '-', 'players')}
           {stat(stats?.breachers ?? '-', 'broke the vault')}
           {stat(stats?.sdk.total ?? '-', 'TrueForge calls')}
-          {stat(stats?.stars == null ? '-' : stats.starsGained ? `+${stats.starsGained}` : stats.stars, stats?.starsGained ? 'stars today' : 'GitHub stars')}
+          {stat(stats?.stars == null ? '-' : compactCount(stats.stars), 'GitHub stars')}
         </div>
       </header>
 

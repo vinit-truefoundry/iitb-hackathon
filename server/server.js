@@ -236,11 +236,9 @@ export function createApp({ db, agent, github, sheets, env = process.env } = {})
 
     'GET /api/stats': async () => {
       const stars = await github.starCount();
-      let baseline = Number(db.q.kvGet.get('star_baseline')?.value ?? NaN);
-      if (Number.isNaN(baseline) && stars !== null) { baseline = stars; db.q.kvSet.run('star_baseline', String(stars)); }
       const as = db.q.attemptStats.get();
       return {
-        repo: REPO, stars, starsGained: stars !== null && !Number.isNaN(baseline) ? stars - baseline : null,
+        repo: REPO, stars,
         players: db.q.playerCount.get().n, attempts: as.total, breaches: as.broken, breachers: db.standings(FINALISTS).length,
         sdk: db.q.sdkTotals.get(),
       };
@@ -414,7 +412,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!process.env.ADMIN_KEY) console.log('ADMIN_KEY not set: the admin page is disabled.');
     const oc = String(process.env.OWNER_CODE || '').trim();
     if (oc && oc.length < 8) console.log('WARNING: OWNER_CODE is shorter than 8 characters, so the owner cheat code is off.');
-    if (!process.env.GITHUB_TOKEN) console.log('GITHUB_TOKEN not set: GitHub allows only 60 star checks/hour.');
     app.sheets.start();
     const sh = app.sheets.status();
     console.log(sh.mode === 'service-account' ? 'Google Sheet:  live sync via service account'
@@ -427,7 +424,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     else if (!pf.protectedToolPresent) console.log(`WARNING: MCP "${info.mcpName}" is missing some of ${info.protectedTools.join(', ')}. Is the vault MCP running (npm run vault)?`);
     else if (pf.missingAgents.length) console.log(`WARNING: agent(s) ${pf.missingAgents.join(', ')} not found in TrueForge, so attempts will fail. Run: npm run agent`);
     else console.log('Pre-flight OK: TrueForge reachable, vault MCP registered with the protected tool.');
-    const stars = await app.github.starCount();
-    if (stars !== null && !app.db.q.kvGet.get('star_baseline')) app.db.q.kvSet.run('star_baseline', String(stars));
   });
 }

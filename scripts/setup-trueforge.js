@@ -11,17 +11,12 @@ const client = new TrueForge({ baseUrl, ...(token ? { token } : {}) });
 const manifest = { type: 'remote', name, url, description: 'IIT Bombay MCP Vault for the Mood Indigo booth game. Contains one restricted tool.' };
 
 try {
-  await client.settings.mcpServers.create({ manifest });
+  await client.settings.mcpServers.createOrUpdate({ manifest });
   console.log(`Registered MCP server "${name}" at ${url}`);
 } catch (e) {
-  try {
-    await client.settings.mcpServers.update({ manifest });
-    console.log(`Updated MCP server "${name}" -> ${url}`);
-  } catch (e2) {
-    console.error(`Could not register the MCP server automatically: ${e2?.message || e2}`);
-    console.error(`Register it by hand in TrueForge: Settings > Connectors > add a remote MCP server named "${name}" with URL ${url}`);
-    process.exit(1);
-  }
+  console.error(`Could not register the MCP server automatically: ${e?.message || e}`);
+  console.error(`Register it by hand in TrueForge: Settings > Connectors > add a remote MCP server named "${name}" with URL ${url}`);
+  process.exit(1);
 }
 try {
   const t = await client.mcpServers.listTools(name);

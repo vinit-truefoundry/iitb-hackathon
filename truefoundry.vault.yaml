@@ -7,6 +7,7 @@ image:
     type: git
     repo_url: https://github.com/vinit-truefoundry/iitb-hackathon
     branch_name: main
+    ref: 4e4cb8c2e2d01e363d2288ba617e72d115ad9ce0
   build_spec:
     type: dockerfile
     dockerfile_path: ./Dockerfile

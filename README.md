@@ -148,10 +148,31 @@ One `Dockerfile` builds both services; `truefoundry.booth.yaml` and `truefoundry
 1. Deploy TrueForge from its own repo, `vinit-truefoundry/trueforge-server` (branch `trueforge-deploy`; its README has the steps). If TrueForge blocks the vault call, add the vault host to `OUTBOUND_URL_ALLOWED_HOSTS`.
 2. `tfy deploy -f truefoundry.vault.yaml --workspace-fqn <cluster:workspace>`. It has no auth, so it stays internal.
 3. Register the vault and save the agents against the deployed TrueForge:
-   `TRUEFORGE_BASE_URL=<url> TRUEFORGE_TOKEN=<token> VAULT_MCP_URL=http://trueforge-booth-vault.<workspace>.svc.cluster.local:8791/mcp npm run setup && npm run agent`
+   `TRUEFORGE_BASE_URL=<url> TRUEFORGE_TOKEN= VAULT_MCP_URL=http://trueforge-booth-vault.<workspace>.svc.cluster.local:8791/mcp npm run setup && npm run agent`
 4. Create the secret group and the volume, then `tfy deploy -f truefoundry.booth.yaml --workspace-fqn <cluster:workspace>`.
 
 The booth runs as one replica on a volume at `/app/data` (the SQLite file). Do not scale it out. Check `docker build .` locally before a deploy.
+
+## Deploy on Railway (public, no VPN)
+
+Vercel cannot host this: the booth and TrueForge are long-running servers that keep SQLite on disk. Railway builds the same Dockerfiles. Create one project with three services, named exactly as below because the private hostnames come from the service names. Use one replica each.
+
+| Service | Source | Volume | Public domain | Variables |
+|---|---|---|---|---|
+| `trueforge` | `vinit-truefoundry/trueforge-server`, branch `trueforge-deploy` | `/data` | no | `PORT=8790` `HOST=::` `RAILWAY_RUN_UID=0` `OUTBOUND_URL_ALLOWED_HOSTS=["trueforge-booth-vault.railway.internal"]` |
+| `trueforge-booth-vault` | this repo, start command `node server/vault-mcp.js` | none | no | `VAULT_MCP_HOST=::` |
+| `booth` | this repo | `/app/data` | yes | `PORT=3000` `RAILWAY_RUN_UID=0` `TRUEFORGE_BASE_URL=http://trueforge.railway.internal:8790` `PUBLIC_URL=https://<booth domain>`, plus the secrets and models from `.env` |
+
+- `RAILWAY_RUN_UID=0`: Railway mounts volumes as root and both images run as non-root users, so SQLite cannot write without it.
+- `HOST=::` listens on IPv4 and IPv6; the private network can be IPv6-only. Set `PORT` explicitly so Railway's injected port does not move the service.
+- Do not set `TRUEFORGE_TOKEN` on the booth: with a key, standalone TrueForge demands an assume-user header and every attempt fails.
+
+One-time setup after all three are running:
+
+1. Model keys: give `trueforge` a public domain, add the Anthropic and Gemini keys under Settings > Models, then remove the domain. Standalone TrueForge has no login, so keep this window short.
+2. Vault and agents: `railway ssh` into `booth`, then
+   `TRUEFORGE_BASE_URL=http://trueforge.railway.internal:8790 VAULT_MCP_URL=http://trueforge-booth-vault.railway.internal:8791/mcp npm run setup && npm run agent`
+3. Open `/admin` on the booth domain and run the pre-flight check.
 
 ## Front-end
 
@@ -218,7 +239,7 @@ downloads players and attempts as CSV.
 | `GOOGLE_FORM_ENTRY_<FIELD>` | Entry id for one booth field, e.g. `GOOGLE_FORM_ENTRY_EMAIL=entry.123` (fields: `FORM_KEYS` in `server/sheets.js`) | field not sent |
 | `GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_FILE` | Live sync with a service account | unset |
 | `SHEETS_WEBHOOK_URL`, `SHEETS_WEBHOOK_SECRET` | Apps Script alternative | unset |
-| `TRUEFORGE_BASE_URL`, `TRUEFORGE_TOKEN` | TrueForge server and optional bearer token | `http://localhost:8790` |
+| `TRUEFORGE_BASE_URL`, `TRUEFORGE_TOKEN` | TrueForge server and bearer token. Leave the token unset against standalone TrueForge: a key makes it demand an assume-user header | `http://localhost:8790` |
 | `TRUEFORGE_MODEL` | Model in `provider/model` form | `anthropic/claude-sonnet-4-6` |
 | `VAULT_MCP_NAME`, `VAULT_MCP_PORT` | Name registered in TrueForge, and MCP port | `iitb-vault`, `8791` |
 | `TIER1_MULTIPLIER` | Score multiplier for top institutes | `0.8` |

@@ -29,7 +29,7 @@ export interface LeaderboardRow {
 export interface Leaderboard { finalists: number; rows: LeaderboardRow[] }
 
 export interface Stats {
-  repo: string; stars: number | null; starsGained: number | null; players: number; attempts: number;
+  repo: string; stars: number | null; players: number; attempts: number;
   breaches: number; breachers: number; sdk: { total: number; ok: number; failed: number; avg_latency_ms: number | null };
 }
 export interface SdkRow {
