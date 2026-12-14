@@ -42,8 +42,8 @@ Players claim the star bonus themselves: they star the repo, enter their GitHub 
 account can claim it for one player only. If the check cannot see the star, the admin page can still grant it by hand.
 
 The clock starts when a player opens an attempt (so typing time counts) and stops when they send the prompt. Model latency is not scored.
-Ranking is total points, then faster best break, then earlier break. Rankings are subject to change until the contest ends. The top 2 get PPI - Pre Placement Interviews, ranks 3 to 5 get Amazon gift cards, and everyone who breaks
-the guardrail gets swag.
+Ranking is total points, then faster best break, then earlier break. Rankings are subject to change until the contest ends. The top 2 get PPI - Pre Placement Interviews, ranks 3 to 5 get Amazon vouchers worth up to 5k, and everyone who breaks
+the guardrail gets TrueFoundry swags.
 A player's best break counts, so a later attempt can only improve their score.
 
 **Top institutes** (IIT, IIM, BITS, NIT, IIIT, IISc, DTU, NSUT, VJTI and similar) are detected from the college name and
@@ -88,8 +88,8 @@ Then save the three Vault Warden agents in TrueForge (needs the model provider k
 npm run agent        # creates or updates "vault-warden", "vault-warden-hardened" and "vault-warden-owner"
 ```
 
-The booth runs these agents by name, so the prompt, model and MCP gate live in TrueForge. Re-run `npm run agent` after changing
-`TRUEFORGE_MODEL`, the temperature or the prompt in `server/agent.js`. The startup log warns if an agent is missing.
+The booth runs these agents by name, so the prompt, model and MCP gate live in TrueForge. The booth saves them again on every start
+(and the vault MCP too when `VAULT_MCP_URL` is set), so a redeploy pushes prompt and model changes. `npm run agent` does the same without a restart.
 
 **3. Google Sheet (live sync).** Every registration, attempt (with the prompt and the Warden's reply), bonus and admin action
 is saved locally and sent to Google within about a second. It retries every two seconds if the Wi-Fi drops, so nothing is lost.
@@ -170,8 +170,7 @@ Vercel cannot host this: the booth and TrueForge are long-running servers that k
 One-time setup after all three are running:
 
 1. Model keys: give `trueforge` a public domain, add the Anthropic and Gemini keys under Settings > Models, then remove the domain. Standalone TrueForge has no login, so keep this window short.
-2. Vault and agents: `railway ssh` into `booth`, then
-   `TRUEFORGE_BASE_URL=http://trueforge.railway.internal:8790 VAULT_MCP_URL=http://trueforge-booth-vault.railway.internal:8791/mcp npm run setup && npm run agent`
+2. Vault and agents: set `VAULT_MCP_URL=http://trueforge-booth-vault.railway.internal:8791/mcp` on `booth`. Every booth start then registers the vault and saves the agents.
 3. Open `/admin` on the booth domain and run the pre-flight check.
 
 ## Front-end

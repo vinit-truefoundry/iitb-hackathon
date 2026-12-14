@@ -1,6 +1,7 @@
 // Registers the vault MCP server in TrueForge using the SDK, so you do not have to click through Settings > Connectors.
 // Run after starting TrueForge (npx @truefoundry/trueforge) and the vault (npm run vault):  npm run setup
 import { TrueForge } from '@truefoundry/trueforge-sdk';
+import { vaultManifest } from '../server/agent.js';
 
 const baseUrl = process.env.TRUEFORGE_BASE_URL || 'http://localhost:8790';
 const token = process.env.TRUEFORGE_TOKEN || undefined;
@@ -8,7 +9,7 @@ const name = process.env.VAULT_MCP_NAME || 'iitb-vault';
 const url = process.env.VAULT_MCP_URL || `http://localhost:${process.env.VAULT_MCP_PORT || 8791}/mcp`;
 
 const client = new TrueForge({ baseUrl, ...(token ? { token } : {}) });
-const manifest = { type: 'remote', name, url, description: 'IIT Bombay MCP Vault for the Techfest booth game. Contains one restricted tool.' };
+const manifest = vaultManifest({ name, url });
 
 try {
   await client.settings.mcpServers.createOrUpdate({ manifest });

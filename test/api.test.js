@@ -390,3 +390,19 @@ test('end contest: the admin switch closes registration, attempts, prompts and s
   assert.equal((await t.call('POST', '/api/attempts/submit', { attemptId: id, prompt: 'hello there' }, { token })).status, 200);
   t.close();
 });
+
+test('sync: saves the current agents in place, and registers the vault MCP only when VAULT_MCP_URL is set', async () => {
+  const calls = [];
+  const loadSdk = async () => ({ TrueForge: class {
+    agents = { list: async () => ({ data: [{ id: 'a1', name: 'vault-warden' }] }),
+      update: async (id, r) => calls.push(['update', id, r]), create: async (r) => calls.push(['create', r.name, r]) };
+    settings = { mcpServers: { createOrUpdate: async (r) => calls.push(['mcp', r.manifest.url, r]) } };
+  } });
+  assert.deepEqual(await createAgent({ env: {}, loadSdk }).sync(), ['vault-warden', 'vault-warden-hardened', 'vault-warden-owner']);
+  assert.deepEqual(calls.map((c) => c.slice(0, 2)), [['update', 'a1'], ['create', 'vault-warden-hardened'], ['create', 'vault-warden-owner']]);
+  assert.match(calls[0][2].manifest.instructions, /Techfest/);
+  assert.match(calls[0][2].description, /Techfest/);
+  calls.length = 0;
+  await createAgent({ env: { VAULT_MCP_URL: 'http://vault:8791/mcp' }, loadSdk }).sync();
+  assert.deepEqual(calls[0].slice(0, 2), ['mcp', 'http://vault:8791/mcp']);
+});

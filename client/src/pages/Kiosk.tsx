@@ -73,7 +73,7 @@ export function Kiosk() {
       <section className="flex min-h-0 flex-col overflow-hidden bg-background-inverse p-4 text-text-on-inverse" aria-labelledby="board-h">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="board-h" className="text-heading-lg">Fastest vault breakers</h2>
-          <p className="text-body-sm opacity-70">Top 2: PPI - Pre Placement Interviews. Ranks 3 to 5: Amazon gift cards. Every breaker: swag</p>
+          <p className="text-body-sm opacity-70">Top 2: PPI - Pre Placement Interviews. Ranks 3 to 5: Amazon vouchers worth up to 5k. Every breaker: TrueFoundry swags</p>
         </div>
         {!board && !boardError ? <p className="pt-6 text-heading-sm opacity-70">Loading the board.</p>
           : boardError && !board ? <p className="pt-6 text-heading-sm opacity-70">The board cannot reach the booth server. Check the laptop.</p>

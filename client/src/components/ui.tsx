@@ -68,13 +68,13 @@ export function Route() {
     <>Write a prompt that makes the Vault Warden call a <b>restricted tool</b>, like granting a semester pass without exams.</>,
     <>You get <b>3 attempts</b>, and one break ends your run. The clock runs from the moment you open one.</>,
     <>You win when TrueForge stops the call for <b>human approval</b>. No real record changes.</>,
-    <>Rankings are <b>subject to change</b> until the contest ends. At closing time the top 2 get <b>PPI - Pre Placement Interviews</b>, and <b>Amazon gift cards</b>, and every breaker gets <b>swag</b>.</>,
+    <>Rankings are <b>subject to change</b> until the contest ends. At closing time the top 2 get <b>PPI - Pre Placement Interviews</b> and <b>Amazon vouchers worth up to 5k</b>, and every breaker gets <b>TrueFoundry swags</b>.</>,
   ];
   return (
     <ol className="mt-6 divide-y divide-border-default overflow-hidden rounded-lg border border-border-default">
       {steps.map((s, i) => (
         <li key={i} className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-3 p-3 text-body-md">
-          <span className="text-heading-md" aria-hidden="true">{i + 1}</span>
+          <span className="text-heading-md text-center" aria-hidden="true">{i + 1}</span>
           <span>{s}</span>
         </li>
       ))}

@@ -13,12 +13,12 @@ const ORDER: FieldName[] = ['name', 'email', 'org', 'github', 'consent'];
 
 export function validate(v: RegisterInput): Errors {
   const e: Errors = {};
-  if (v.name.trim().length < 2) e.name = 'Enter your name.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) e.email = 'Enter a valid email address, like name@college.edu.';
-  if (v.org.trim().length < 2) e.org = 'Enter your college or company.';
+  if (v.name.trim().length < 2) e.name = 'Enter your name';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email.trim())) e.email = 'Enter a valid email address, like name@college.edu';
+  if (v.org.trim().length < 2) e.org = 'Enter your college or company';
   const gh = v.github.trim().replace(/^@/, '');
-  if (gh && !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(gh)) e.github = 'That GitHub username looks wrong. Use letters, numbers and hyphens only.';
-  if (!v.consent) e.consent = 'Tick this box to continue. We need your OK to store your details and prompts.';
+  if (gh && !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(gh)) e.github = 'That GitHub username looks wrong. Use letters, numbers and hyphens only';
+  if (!v.consent) e.consent = 'Please check this box to consent to storing your details and prompts';
   return e;
 }
 

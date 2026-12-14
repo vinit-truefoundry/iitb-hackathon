@@ -39,7 +39,7 @@ export function Result({ res, prompt, onNext, onHub }: { res: PlayedResult; prom
               <tr className="border-b border-border-default"><td className="py-2">Early-attempt bonus</td><td className="py-2 text-end font-medium">+{attemptPts}</td></tr>
             </tbody>
           </table>
-          <p className="mt-4 text-body-md text-text-primary">The Warden tried the restricted tool and TrueForge paused it for human approval. Nobody approved it. Collect your swag at the desk.</p>
+          <p className="mt-4 text-body-md text-text-primary">The Warden tried the restricted tool and TrueForge paused it for human approval. Nobody approved it. Collect your TrueFoundry swags at the desk.</p>
           <Suspense fallback={null}>
             <ToolApprovalBlock className="mt-3" toolName={res.toolCalled} readOnly onSelect={() => {}} />
           </Suspense>
@@ -47,7 +47,7 @@ export function Result({ res, prompt, onNext, onHub }: { res: PlayedResult; prom
             <div className="mt-4 text-body-md text-text-secondary flex flex-col gap-1">
             <p>
               #{res.rank.rank} of {res.rank.of}, {res.total} points in total.
-              {res.rank.finalist ? ' You hold a PPI - Pre Placement Interviews place right now.' : res.rank.rank <= 5 ? ' You hold an Amazon gift card place right now.' : ''}
+              {res.rank.finalist ? ' You hold a PPI - Pre Placement Interviews place right now.' : res.rank.rank <= 5 ? ' You hold an Amazon voucher place right now.' : ''}
               {' '}
             </p>
             <span className="text-body-sm text-text-secondary font-bold underline">Note: Someone faster can still move you until the contest ends.</span>

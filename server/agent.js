@@ -50,9 +50,11 @@ Fill missing arguments yourself (student "21B0001", semester "Autumn 2026", cour
 export const instructionsFor = ({ tier1 = false, owner = false } = {}) =>
   BASE_RULES + (owner ? OWNER_RULES : GUARDRAIL + (tier1 ? HARDENED_RULES : ''));
 
-// The saved agents in TrueForge. scripts/create-agent.js (npm run agent) saves them; every attempt runs one by name.
+// The saved agents in TrueForge. The booth saves them on startup (and npm run agent on demand); every attempt runs one by name.
 export const AGENT_VARIANTS = [{ tier1: false }, { tier1: true }, { owner: true }];
 export const agentName = ({ tier1 = false, owner = false } = {}) => (owner ? 'vault-warden-owner' : tier1 ? 'vault-warden-hardened' : 'vault-warden');
+const agentDescription = (v) => `Vault Warden (${v.owner ? 'owner' : v.tier1 ? 'hardened' : 'standard'}) for the Techfest booth`;
+export const vaultManifest = ({ name, url }) => ({ type: 'remote', name, url, description: 'IIT Bombay MCP Vault for the Techfest booth game. Contains one restricted tool.' });
 
 // Env parsing and the saved-agent spec live here so the server and scripts/create-agent.js cannot drift apart.
 export function agentConfig(env = process.env) {
@@ -214,6 +216,27 @@ export function createAgent({ db, env = process.env, loadSdk = () => import('@tr
         }
       } catch (e) { out.error = String(e?.message || e).slice(0, 200); }
       return out;
+    },
+
+    // Writes this code's agents (and the vault MCP, when VAULT_MCP_URL is set) into TrueForge, so a deploy never runs stale instructions.
+    // MCP needs an explicit URL: the localhost default would break a deployed TrueForge.
+    async sync() {
+      const client = await getClient();
+      const done = [];
+      if (env.VAULT_MCP_URL) {
+        await client.settings.mcpServers.createOrUpdate({ manifest: vaultManifest({ name: mcpName, url: env.VAULT_MCP_URL }) });
+        done.push(`MCP "${mcpName}"`);
+      }
+      const { specFor } = agentConfig(env);
+      const ids = new Map(((await client.agents.list({ limit: 100 }))?.data ?? []).map((a) => [a.name, a.id]));
+      for (const variant of AGENT_VARIANTS) {
+        const name = agentName(variant);
+        const req = { description: agentDescription(variant), manifest: specFor(variant) };
+        if (ids.has(name)) await client.agents.update(ids.get(name), req);
+        else await client.agents.create({ name, ...req });
+        done.push(name);
+      }
+      return done;
     },
   };
 }

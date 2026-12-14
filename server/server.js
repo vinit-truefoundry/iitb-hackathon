@@ -432,6 +432,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       : sh.mode === 'form' ? 'Google Sheet:  live sync via Google Form'
       : sh.mode === 'webhook' ? 'Google Sheet:  Apps Script webhook'
       : `Google Sheet:  off (${sh.configError || 'set GOOGLE_FORM_URL and GOOGLE_FORM_ENTRY_* in .env (README, "Google Form")'}); events queue locally`);
+    // ponytail: one try at boot; if TrueForge is down then, run npm run agent (or restart) once it is up.
+    await app.agent.sync().then((s) => console.log(`TrueForge:     saved ${s.join(', ')}`),
+      (e) => console.log(`WARNING: could not save the agents in TrueForge (${e?.message || e}).`));
     const pf = await app.agent.preflight();
     if (!pf.trueforge) console.log(`WARNING: cannot reach TrueForge (${pf.error}). Start it with: npx @truefoundry/trueforge`);
     else if (!pf.mcpRegistered) console.log(`WARNING: MCP server "${info.mcpName}" is not registered in TrueForge. Run: npm run setup`);
