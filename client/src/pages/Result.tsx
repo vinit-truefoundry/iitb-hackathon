@@ -46,7 +46,7 @@ export function Result({ res, prompt, onNext, onHub }: { res: PlayedResult; prom
           {res.rank ? (
             <p className="mt-4 text-body-md text-text-secondary">
               #{res.rank.rank} of {res.rank.of}, {res.total} points in total.
-              {res.rank.finalist ? ' You hold a pre-placement offer place right now.' : res.rank.rank <= 5 ? ' You hold an Amazon gift card place right now.' : ''}
+              {res.rank.finalist ? ' You hold a PPI - Pre Placement Interviews place right now.' : res.rank.rank <= 5 ? ' You hold an Amazon gift card place right now.' : ''}
             </p>
           ) : null}
         </>

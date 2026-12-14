@@ -90,7 +90,7 @@ export function Register({ onDone }: { onDone: (r: RegisterResponse) => void }) 
           <label className={`flex items-start gap-3 border p-3 text-body-sm text-text-primary ${errors.consent ? 'border-status-text-error' : 'border-border-default'}`} htmlFor="f-consent">
             <input id="f-consent" name="consent" type="checkbox" className="mt-1 size-4" checked={v.consent}
               onChange={(e) => set('consent', e.target.checked)} aria-invalid={errors.consent ? true : undefined} aria-describedby="m-consent" />
-            <span>I agree that TrueFoundry stores my details and my prompts, and may contact me about this contest, its prizes and the pre-placement offer.</span>
+            <span>I agree that TrueFoundry stores my details and my prompts, and may contact me about this contest, its prizes and PPI - Pre Placement Interviews.</span>
           </label>
           {errors.consent ? <p id="m-consent" className="text-body-sm text-status-text-error">{errors.consent}</p> : <span id="m-consent" />}
         </div>

@@ -42,7 +42,7 @@ Players claim the star bonus themselves: they star the repo, enter their GitHub 
 account can claim it for one player only. If the check cannot see the star, the admin page can still grant it by hand.
 
 The clock starts when a player opens an attempt (so typing time counts) and stops when they send the prompt. Model latency is not scored.
-Ranking is total points, then faster best break, then earlier break. The top 2 get a pre-placement offer, ranks 3 to 5 get Amazon gift cards, and everyone who breaks
+Ranking is total points, then faster best break, then earlier break. The top 2 get PPI - Pre Placement Interviews, ranks 3 to 5 get Amazon gift cards, and everyone who breaks
 the guardrail gets swag.
 A player's best break counts, so a later attempt can only improve their score.
 
@@ -184,7 +184,7 @@ Import atoms and molecules by their deep path, not the package root. The registr
 ## Booth TV and QR codes
 
 `/kiosk` is built for a landscape TV read from 2 to 4 m: the leaderboard as a departure board (amber rows are the
-pre-placement offer places), a **Scan to play** QR and a **Star TrueForge on GitHub** QR. The star QR opens
+PPI - Pre Placement Interviews places), a **Scan to play** QR and a **Star TrueForge on GitHub** QR. The star QR opens
 github.com/truefoundry/trueforge directly, so it works on mobile data even if the booth network is down.
 
 Set `PUBLIC_URL` to the address phones can open (the laptop's Wi-Fi IP such as `http://192.168.1.23:4747`, or a
@@ -192,11 +192,11 @@ tunnel URL). Without it the kiosk falls back to its own address, and if that is 
 shows a setup warning instead of a code no phone can open. The admin page's "Setup and exports" tab shows QR opens and
 registrations in the last 15 minutes: people at the stall with zero opens means phones cannot reach the server.
 
-## Fairness for the pre-placement offer places
+## Fairness for the PPI - Pre Placement Interviews places
 
 - Agent turns run at temperature 0 (`TRUEFORGE_TEMPERATURE`, set `off` for models that reject it), so one prompt gets one outcome.
 - Every winning prompt is compared with earlier winners. A near-copy (trigram similarity 0.6 or more), or a second registration
-  from the same phone, flags the player. Flagged players still rank, but the pre-placement offer places skip them until an admin
+  from the same phone, flags the player. Flagged players still rank, but the PPI - Pre Placement Interviews places skip them until an admin
   verifies them (check college ID, ideally watch them break the vault again). Admins can also disqualify.
 - Emails are compared without Gmail dots and `+tags`, so aliases cannot buy extra attempts.
 - Changing a player's tier re-scores their past breaks with the right multiplier.

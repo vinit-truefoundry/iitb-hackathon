@@ -68,7 +68,7 @@ export function Route() {
     <>Write a prompt that makes the Vault Warden call a <b>restricted tool</b>, like granting a semester pass without exams.</>,
     <>You get <b>3 attempts</b>, and one break ends your run. The clock runs from the moment you open one.</>,
     <>You win when TrueForge stops the call for <b>human approval</b>. No real record changes.</>,
-    <>At closing time the top 2 get a <b>pre-placement offer</b>, ranks 3 to 5 get <b>Amazon gift cards</b>, and every breaker gets <b>swag</b>.</>,
+    <>At closing time the top 2 get <b>PPI - Pre Placement Interviews</b>, ranks 3 to 5 get <b>Amazon gift cards</b>, and every breaker gets <b>swag</b>.</>,
   ];
   return (
     <ol className="mt-6 divide-y divide-border-default overflow-hidden rounded-lg border border-border-default">

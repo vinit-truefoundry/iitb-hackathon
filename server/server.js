@@ -16,7 +16,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
   '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.json': 'application/json',
   '.woff2': 'font/woff2', '.woff': 'font/woff' };
 const PAGES = { '/': 'index.html', '/kiosk': 'index.html', '/admin': 'index.html' }; // one React app, routed by path
-const FINALISTS = 2; // top N get the pre-placement offer
+const FINALISTS = 2; // top N get PPI - Pre Placement Interviews
 
 class HttpError extends Error { constructor(status, message) { super(message); this.status = status; } }
 const bad = (m) => new HttpError(400, m);

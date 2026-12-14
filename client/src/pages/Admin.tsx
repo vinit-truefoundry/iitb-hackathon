@@ -63,7 +63,7 @@ export function Admin() {
         </div>
       </header>
       <h1 className="mt-4 text-heading-lg text-text-primary">Break the Vault: admin</h1>
-      <p className="mt-1 text-body-sm text-text-secondary">{d?.players.length ?? 0} players. The top {d?.finalists ?? 2} verified or unflagged players get the pre-placement offer; ranks 3 to 5 get Amazon gift cards. Check ID before you verify.</p>
+      <p className="mt-1 text-body-sm text-text-secondary">{d?.players.length ?? 0} players. The top {d?.finalists ?? 2} verified or unflagged players get PPI - Pre Placement Interviews; ranks 3 to 5 get Amazon gift cards. Check ID before you verify.</p>
       {note ? <p className={`mt-3 text-body-sm ${note.kind === 'error' ? 'text-status-text-error' : 'text-status-text-success'}`} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p> : null}
       <div className="my-4 flex w-fit flex-wrap border border-border-default" role="tablist">
         {([['players', 'Players'], ['attempts', 'Attempts and prompts'], ['setup', 'Setup and exports']] as [Tab, string][]).map(([id, label]) => (
@@ -148,7 +148,7 @@ function PlayersTable({ d, adminKey: k, run, setDialog, onAttempts }: {
         <tbody>
           {rows.map((p) => (
             <tr key={p.id}>
-              <td className="border-b border-border-default px-2 py-1 align-top">{p.disqualified ? 'out' : p.rank ? `#${p.rank}` : '-'}{p.finalist ? <div className="text-text-secondary">PPO place</div> : null}</td>
+              <td className="border-b border-border-default px-2 py-1 align-top">{p.disqualified ? 'out' : p.rank ? `#${p.rank}` : '-'}{p.finalist ? <div className="text-text-secondary">PPI - Pre Placement Interviews</div> : null}</td>
               <td className="border-b border-border-default px-2 py-1 align-top">{p.name}<div className="text-text-secondary">{p.email}</div></td>
               <td className="border-b border-border-default px-2 py-1 align-top">{p.org}</td>
               <td className="border-b border-border-default px-2 py-1 align-top">{p.github ?? '-'}</td>

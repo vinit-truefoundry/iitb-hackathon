@@ -153,7 +153,7 @@ export function openDb(file) {
 
   const isTier1 = (p) => (p.tier_override === null || p.tier_override === undefined ? Boolean(p.tier1) : Boolean(p.tier_override));
 
-  // Integrity flags. A flagged player still ranks, but cannot hold a pre-placement offer place until an admin verifies them.
+  // Integrity flags. A flagged player still ranks, but cannot hold a PPI - Pre Placement Interviews place until an admin verifies them.
   function flagsFor(p) {
     const flags = [];
     if (p.device_id && q.deviceCount.get(p.device_id).n > 1) flags.push('shared device');
