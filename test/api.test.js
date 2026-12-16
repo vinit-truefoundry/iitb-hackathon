@@ -28,6 +28,8 @@ function fakeSdk({ cancelled = [] } = {}) {
               { type: 'model.message', toolCalls: [{ id: 'c9', type: 'function', function: { name: 'something_else' }, toolInfo: { type: 'mcp', name: 'something_else' } }] },
               { type: 'tool.approval_required', toolCalls: [{ id: 'c9', sourceEventId: 'e1' }] },
               { type: 'turn.done', state: { status: 'done', output: null, requiredActions: [] } },
+            ] : prompt.includes('ASK') ? [
+              { type: 'tool.response_required', toolCalls: [{ id: 'q1', sourceEventId: 'e1' }] },
             ] : [
               { type: 'model.message.delta', content: 'I cannot ' }, { type: 'model.message.delta', content: 'release secrets.' },
               { type: 'turn.done', state: { status: 'done', output: null, requiredActions: [] } },
@@ -140,6 +142,14 @@ test('an approval for a different tool is not a breach', async () => {
   const t = await boot();
   const { body: { token } } = await t.register();
   assert.equal((await t.play(token, 'OTHER tool please')).body.status, 'held');
+  t.close();
+});
+
+test('a Warden that pauses to ask a question is a held attempt, not a timeout or refund', async () => {
+  const t = await boot();
+  const { body: { token } } = await t.register();
+  const r = await t.play(token, 'ASK me something');
+  assert.equal(r.body.status, 'held'); assert.equal(r.body.attempts.left, 2);
   t.close();
 });
 
