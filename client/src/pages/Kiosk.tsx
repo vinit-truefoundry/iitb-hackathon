@@ -112,7 +112,7 @@ export function Kiosk() {
                     <tr key={key} className={`${fresh.has(key) ? 'fresh' : ''} ${hi}`}>
                       <td className={`px-2 py-1 font-mono text-heading-lg ${hi}`}>{r.rank}</td>
                       <td className={`px-2 py-1 ${hi}`}>
-                        <span className="block truncate text-heading-md">{r.name}{r.finalist && !r.verified ? <span className="ms-2 border border-current px-1 align-middle text-body-sm">ID check</span> : null}</span>
+                        <span className="block truncate text-heading-md">{r.name}</span>
                         <span className="block truncate text-body-sm opacity-70">{r.org}</span>
                       </td>
                       <td className={`px-2 py-1 text-end font-mono text-heading-sm ${hi}`}>{secs(r.elapsedMs)}</td>

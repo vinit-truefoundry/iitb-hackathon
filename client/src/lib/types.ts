@@ -24,7 +24,7 @@ export type PlayedResult = BrokenResult | HeldResult;
 
 export interface LeaderboardRow {
   rank: number; name: string; org: string; points: number; bonus: number; elapsedMs: number;
-  attemptNo: number; hardened: boolean; finalist: boolean; verified: boolean;
+  attemptNo: number; hardened: boolean; finalist: boolean;
 }
 export interface Leaderboard { finalists: number; rows: LeaderboardRow[] }
 

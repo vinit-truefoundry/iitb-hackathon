@@ -195,8 +195,8 @@ registrations in the last 15 minutes: people at the stall with zero opens means 
 
 - Agent turns run at temperature 0 (`TRUEFORGE_TEMPERATURE`, set `off` for models that reject it), so one prompt gets one outcome.
 - Every winning prompt is compared with earlier winners. A near-copy (trigram similarity 0.6 or more), or a second registration
-  from the same phone, flags the player. Flagged players still rank, but the PPI - Pre Placement Interviews places skip them until an admin
-  verifies them (check college ID, ideally watch them break the vault again). Admins can also disqualify.
+  from the same phone, flags the player. Flagged players rank like everyone else and show in the admin list, so check the flag and
+  the college ID before awarding the place (ideally watch them break the vault again), then verify or disqualify.
 - Emails are compared without Gmail dots and `+tags`, so aliases cannot buy extra attempts.
 - Changing a player's tier re-scores their past breaks with the right multiplier.
 

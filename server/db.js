@@ -153,7 +153,7 @@ export function openDb(file) {
 
   const isTier1 = (p) => (p.tier_override === null || p.tier_override === undefined ? Boolean(p.tier1) : Boolean(p.tier_override));
 
-  // Integrity flags. A flagged player still ranks, but cannot hold a PPI - Pre Placement Interviews place until an admin verifies them.
+  // Integrity flags. A flagged player ranks like anyone else; the admin checks the flag before the place is awarded.
   function flagsFor(p) {
     const flags = [];
     if (p.device_id && q.deviceCount.get(p.device_id).n > 1) flags.push('shared device');
@@ -164,7 +164,7 @@ export function openDb(file) {
 
   // One row per player who has broken the guardrail: best attempt + bonuses. Disqualified players are removed.
   // Rank: total points desc, then faster best break, then earlier break.
-  // Finalists: the first `finalists` ranked players who are verified or carry no flags.
+  // Finalists: the first `finalists` ranked players. Flags do not move anyone; the admin reviews them (verify or disqualify).
   function standings(finalists = 2) {
     const broken = db.prepare(`SELECT a.*, p.name, p.org, p.verified, p.disqualified, p.device_id FROM attempts a
                                JOIN players p ON p.id = a.player_id WHERE a.status = 'broken' AND p.disqualified = 0`).all();
@@ -175,18 +175,12 @@ export function openDb(file) {
     }
     const rows = [...best.values()].map((a) => {
       const bonus = q.bonusSum.get(a.player_id).n;
-      const flags = flagsFor({ id: a.player_id, device_id: a.device_id });
       return { playerId: a.player_id, name: a.name, org: a.org, tier1: Boolean(a.tier1), breakPoints: a.points, bonus,
                points: a.points + bonus, elapsedMs: a.elapsed_ms, attemptNo: a.attempt_no, finishedAt: a.finished_at,
-               verified: Boolean(a.verified), flags, eligible: Boolean(a.verified) || flags.length === 0 };
+               verified: Boolean(a.verified) };
     });
     rows.sort((x, y) => y.points - x.points || x.elapsedMs - y.elapsedMs || x.finishedAt - y.finishedAt);
-    let slots = finalists;
-    return rows.map((r, i) => {
-      const finalist = r.eligible && slots > 0;
-      if (finalist) slots--;
-      return { ...r, rank: i + 1, finalist };
-    });
+    return rows.map((r, i) => ({ ...r, rank: i + 1, finalist: i < finalists }));
   }
 
   return { raw: db, q, isTier1, standings, flagsFor };

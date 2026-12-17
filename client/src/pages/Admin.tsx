@@ -63,7 +63,7 @@ export function Admin() {
         </div>
       </header>
       <h1 className="mt-4 text-heading-lg text-text-primary">Break the Vault: admin</h1>
-      <p className="mt-1 text-body-sm text-text-secondary">{d?.players.length ?? 0} players. The top {d?.finalists ?? 2} verified or unflagged players get PPI - Pre Placement Interviews; ranks 3 to 5 get Amazon vouchers worth up to 5k. Check ID before you verify.</p>
+      <p className="mt-1 text-body-sm text-text-secondary">{d?.players.length ?? 0} players. The top {d?.finalists ?? 2} players get PPI - Pre Placement Interviews; ranks 3 to 5 get Amazon vouchers worth up to 5k. Check ID and any flags before you verify.</p>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <span className={`text-body-sm font-medium ${d?.contestEnded ? 'text-status-text-error' : 'text-status-text-success'}`}>
           {d?.contestEnded ? 'Contest ended: registration, attempts, prompts and star claims are closed.' : 'Contest is open.'}

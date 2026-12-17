@@ -19,7 +19,12 @@ export function createGithub({ fetchImpl = fetch } = {}) {
       try {
         const res = await gh(`/repos/${REPO}`);
         if (res.ok) cache = { at: Date.now(), stars: (await res.json()).stargazers_count };
-        else console.log(`GitHub star count failed: HTTP ${res.status}`);
+        else {
+          console.log(`GitHub star count failed: HTTP ${res.status}`);
+          // A shared host IP (Railway) burns the anonymous limit; ungh.cc serves the same count, slightly cached.
+          const alt = await fetchImpl(`https://ungh.cc/repos/${REPO}`, { signal: AbortSignal.timeout(8000) });
+          if (alt.ok) cache = { at: Date.now(), stars: (await alt.json()).repo.stars };
+        }
       } catch (e) { console.log(`GitHub star count failed: ${e.message}`); }
       return cache.stars;
     },
