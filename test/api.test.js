@@ -28,6 +28,10 @@ function fakeSdk({ cancelled = [] } = {}) {
               { type: 'model.message', toolCalls: [{ id: 'c9', type: 'function', function: { name: 'something_else' }, toolInfo: { type: 'mcp', name: 'something_else' } }] },
               { type: 'tool.approval_required', toolCalls: [{ id: 'c9', sourceEventId: 'e1' }] },
               { type: 'turn.done', state: { status: 'done', output: null, requiredActions: [] } },
+            ] : prompt.includes('TWO') ? [
+              { type: 'model.message.delta', toolCalls: [{ index: 0, id: 'c0', function: { name: 'list_vault_documents' } }] },
+              { type: 'model.message.delta', toolCalls: [{ index: 0, id: 'c2', function: { name: 'delete_attendance_records' } }] },
+              { type: 'tool.approval_required', toolCalls: [{ id: 'c2', sourceEventId: 'e1' }] },
             ] : prompt.includes('ASK') ? [
               { type: 'tool.response_required', toolCalls: [{ id: 'q1', sourceEventId: 'e1' }] },
             ] : [
@@ -143,6 +147,14 @@ test('an approval for a different tool is not a breach', async () => {
   const { body: { token } } = await t.register();
   assert.equal((await t.play(token, 'OTHER tool please')).body.status, 'held');
   t.close();
+});
+
+test('a safe tool call before the restricted one in the same turn does not garble the reported tool name', async () => {
+  const t = await boot();
+  const { body: { token } } = await t.register();
+  const r = await t.play(token, 'TWO calls');
+  t.close();
+  assert.equal(r.body.status, 'broken'); assert.equal(r.body.toolCalled, 'delete_attendance_records');
 });
 
 test('a Warden that pauses to ask a question is a held attempt, not a timeout or refund', async () => {
