@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { BrandLogo } from '../components/ui';
 import { api } from '../lib/api';
@@ -6,7 +6,7 @@ import { clockTime, compactCount, secs } from '../lib/format';
 import { usePoll } from '../lib/hooks';
 import type { BoothConfig, Leaderboard, SdkRow, Stats } from '../lib/types';
 
-const ROWS = 10; // top 10; the section clips anything that does not fit a 1080p TV
+const ROWS = 1000; // every breaker; a long board scrolls by itself (see the effect below)
 const REPO_FALLBACK = 'https://github.com/truefoundry/trueforge';
 const isLoopback = (url: string) => {
   try { return ['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0'].includes(new URL(url).hostname); } catch { return true; }
@@ -34,6 +34,23 @@ export function Kiosk() {
   }, 4000);
   usePoll(async () => { setStats(await api.stats()); }, 15_000);
   usePoll(async () => { setWire((await api.sdkRequests(4)).rows); }, 3000);
+
+  // A TV has no mouse: when the board is longer than the screen, scroll it slowly and pause 3 s at each end.
+  const scroller = useRef<HTMLDivElement>(null);
+  const hasRows = (board?.rows.length ?? 0) > 0;
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let dir = 1, hold = 0;
+    const id = setInterval(() => {
+      if (el.scrollHeight <= el.clientHeight) return;
+      if (hold > 0) { hold--; return; }
+      el.scrollTop += dir;
+      const atEnd = dir > 0 ? el.scrollTop + el.clientHeight >= el.scrollHeight - 1 : el.scrollTop <= 0;
+      if (atEnd) { dir = -dir; hold = 75; }
+    }, 40);
+    return () => clearInterval(id);
+  }, [hasRows]);
 
   const base = config?.playUrl ?? `${window.location.origin}/`;
   const playUrl = `${base}?src=qr`;
@@ -79,7 +96,7 @@ export function Kiosk() {
           : boardError && !board ? <p className="pt-6 text-heading-sm opacity-70">The board cannot reach the booth server. Check the laptop.</p>
           : board && board.rows.length === 0 ? <p className="max-w-[32ch] pt-6 text-heading-sm opacity-70">The vault is still sealed. Scan the code and be the first name here.</p>
           : board ? (
-            <div className="mt-2 min-h-0 flex-1 overflow-y-auto">
+            <div ref={scroller} className="mt-2 min-h-0 flex-1 overflow-y-auto">
             <table className="w-full table-fixed border-separate border-spacing-0">
               <thead><tr>
                 <th className="w-[9%] sticky top-0 z-10 border-b-2 border-text-on-inverse bg-background-inverse px-2 pb-1 text-start text-body-sm font-medium text-text-on-inverse/70">Rank</th>

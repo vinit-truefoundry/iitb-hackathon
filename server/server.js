@@ -235,7 +235,7 @@ export function createApp({ db, agent, github, sheets, env = process.env } = {})
     },
 
     'GET /api/leaderboard': async (req, body, url) => {
-      const n = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 10));
+      const n = Math.min(1000, Math.max(1, Number(url.searchParams.get('limit')) || 10));
       const rows = db.standings(FINALISTS).slice(0, n).map((r) => ({ rank: r.rank, name: r.name, org: r.org, points: r.points, bonus: r.bonus,
         elapsedMs: r.elapsedMs, attemptNo: r.attemptNo, hardened: r.tier1, finalist: r.finalist, verified: r.verified }));
       return { finalists: FINALISTS, rows };
